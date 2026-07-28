@@ -1,0 +1,323 @@
+-- ====================================================================
+-- VESUNUSAER HUB - BLOCK 1 (INTERFACE, COMBAT, & VISUAL SYSTEMS)
+-- ====================================================================
+local OrionLib = loadstring(game:HttpGet(('https://githubusercontent.com')))()
+
+_G.VesunusaerWindow = OrionLib:MakeWindow({
+    Name = "vesunusaer hub | TSB V3", 
+    HidePremium = true, 
+    SaveConfig = false, 
+    IntroText = "vesunusaer hub - Block 1 Loaded"
+})
+
+-- Global Configurations Shared Across Both Blocks
+_G.AutoFarm = false
+_G.AutoLock = false
+_G.AutoBlock = false
+_G.ESP = false
+_G.Noclip = false
+_G.AntiStun = false
+_G.AntiRagdoll = false
+_G.NoDashCooldown = false
+_G.InfJump = false
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local function getClosestPlayer()
+    local closest = nil
+    local shortestDistance = math.huge
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer and player.Character and player.Character:FindFirstChild("HumanoidRootPart") and player.Character:FindFirstChildOfClass("Humanoid") and player.Character:FindFirstChildOfClass("Humanoid").Health > 0 then
+            local distance = (LocalPlayer.Character.HumanoidRootPart.Position - player.Character.HumanoidRootPart.Position).Magnitude
+            if distance < shortestDistance then closest = player shortestDistance = distance end
+        end
+    end
+    return closest
+end
+
+-- 1. INFO TAB
+local InfoTab = _G.VesunusaerWindow:MakeTab({Name = "Info Menu", Icon = "rbxassetid://4483345998", PremiumOnly = false})
+InfoTab:AddLabel("check on utube for more script!")
+InfoTab:AddButton({Name = "Copy YouTube Search String", Callback = function() setclipboard("vesunusaer hub roblox scripts showcase") end})
+
+-- 2. MAIN TAB (COMBAT & AUTOMATION)
+local MainTab = _G.VesunusaerWindow:MakeTab({Name = "Main Cheats", Icon = "rbxassetid://4483345998", PremiumOnly = false})
+
+MainTab:AddToggle({
+    Name = "Underground AutoFarm",
+    Default = false,
+    Callback = function(Value)
+        _G.AutoFarm = Value
+        task.spawn(function()
+            while _G.AutoFarm do
+                task.wait()
+                pcall(function()
+                    local target = getClosestPlayer()
+                    if target and target.Character and LocalPlayer.Character then
+                        local hrp = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+                        local targetHrp = target.Character:FindFirstChild("HumanoidRootPart")
+                        if hrp and targetHrp then
+                            hrp.CFrame = targetHrp.CFrame * CFrame.new(0, -8, 0)
+                            hrp.CFrame = CFrame.lookAt(hrp.Position, targetHrp.Position)
+                            game:GetService("VirtualUser"):CaptureController()
+                            game:GetService("VirtualUser"):Button1Down(Vector2.new(0,0))
+                        end
+                    end
+                end)
+            end
+        end)
+    end
+})
+
+MainTab:AddToggle({
+    Name = "Auto Lock Target",
+    Default = false,
+    Callback = function(Value)
+        _G.AutoLock = Value
+        task.spawn(function()
+            while _G.AutoLock do
+                task.wait()
+                pcall(function()
+                    local target = getClosestPlayer()
+                    if target and target.Character and workspace.CurrentCamera then
+                        local targetHrp = target.Character:FindFirstChild("HumanoidRootPart")
+                        if targetHrp then workspace.CurrentCamera.CFrame = CFrame.lookAt(workspace.CurrentCamera.CFrame.Position, targetHrp.Position) end
+                    end
+                end)
+            end
+        end)
+    end
+})
+
+MainTab:AddToggle({
+    Name = "Auto Block Attacks",
+    Default = false,
+    Callback = function(Value)
+        _G.AutoBlock = Value
+        task.spawn(function()
+            while _G.AutoBlock do
+                task.wait()
+                pcall(function()
+                    local target = getClosestPlayer()
+                    if target and target.Character and LocalPlayer.Character then
+                        local targetHrp = target.Character:FindFirstChild("HumanoidRootPart")
+                        local hrp = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+                        if targetHrp and hrp then
+                            local distance = (hrp.Position - targetHrp.Position).Magnitude
+                            if distance < 15 and (target.Character:FindFirstChild("Slam") or target.Character:GetAttribute("Attacking")) then
+                                local blockRemote = ReplicatedStorage:FindFirstChild("Block", true) or LocalPlayer.Character:FindFirstChild("Block", true)
+                                if blockRemote and blockRemote:IsA("RemoteEvent") then blockRemote:FireServer(true) end
+                            end
+                        end
+                    end
+                end)
+            end
+        end)
+    end
+})
+
+MainTab:AddButton({
+    Name = "Saitama 10 Tech Combo",
+    Callback = function()
+        pcall(function()
+            local vu = game:GetService("VirtualUser")
+            for i = 1, 4 do vu:Button1Down(Vector2.new(0,0)) task.wait(0.2) end
+            LocalPlayer.Character.Humanoid:ChangeState("Jumping") task.wait(0.1)
+            local ce = ReplicatedStorage:FindFirstChild("Combat", true)
+            if ce then ce:FireServer("Skill1") end
+        end)
+    end
+})
+
+MainTab:AddButton({
+    Name = "Garou 15 Tech Combo",
+    Callback = function()
+        pcall(function()
+            local vu = game:GetService("VirtualUser")
+            for i = 1, 3 do vu:Button1Down(Vector2.new(0,0)) task.wait(0.25) end
+            LocalPlayer.Character.Humanoid:ChangeState("Jumping") task.wait(0.1)
+            local ce = ReplicatedStorage:FindFirstChild("Combat", true)
+            if ce then ce:FireServer("Skill1") task.wait(0.5) ce:FireServer("Skill2") end
+        end)
+    end
+})
+
+-- 3. VISUAL TAB (PLAYER & HERO ESP)
+local VisualTab = _G.VesunusaerWindow:MakeTab({Name = "Visuals", Icon = "rbxassetid://4483345998", PremiumOnly = false})
+
+VisualTab:AddToggle({
+    Name = "Enable Master ESP",
+    Default = false,
+    Callback = function(Value)
+        _G.ESP = Value
+        if not Value then
+            for _, p in ipairs(Players:GetPlayers()) do
+                if p.Character and p.Character:FindFirstChild("Head") and p.Character.Head:FindFirstChild("VesunusaerESP") then
+                    p.Character.Head.VesunusaerESP:Destroy()
+                end
+            end
+        end
+    end
+})
+
+RunService.RenderStepped:Connect(function()
+    if not _G.ESP then return end
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer and player.Character and player.Character:FindFirstChild("Head") then
+            local head = player.Character.Head
+            local billboard = head:FindFirstChild("VesunusaerESP")
+            if not billboard then
+                billboard = Instance.new("BillboardGui", head)
+                billboard.Name = "VesunusaerESP"
+                billboard.AlwaysOnTop = true
+                billboard.Size = UDim2.new(0, 200, 0, 50)
+                billboard.StudsOffset = Vector3.new(0, 2, 0)
+                local el = Instance.new("TextLabel", billboard)
+                el.Name = "InfoLabel"
+                el.Size = UDim2.new(1, 0, 1, 0)
+                el.BackgroundTransparency = 1
+                el.TextSize = 14
+                el.Font = Enum.Font.SourceSansBold
+                el.TextColor3 = Color3.fromRGB(255, 0, 0)
+            end
+            local hum = player.Character:FindFirstChildOfClass("Humanoid")
+            local hp = hum and math.floor(hum.Health) or 0
+            local hero = player.Character:GetAttribute("Character") or player:GetAttribute("Character") or "Unknown"
+            billboard.InfoLabel.Text = string.format("Name: %s\nHP: %d | Hero: %s", player.Name, hp, tostring(hero))
+        end
+    end
+end)
+-- ====================================================================
+-- VESUNUSAER HUB - BLOCK 2 (MISC, GENERAL, & SYSTEM INIT)
+-- ====================================================================
+local LocalPlayer = game:GetService("Players").LocalPlayer
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+
+-- 4. MISC TAB (TELEPORTS & WORLD MODIFIERS)
+local MiscTab = _G.VesunusaerWindow:MakeTab({Name = "Misc", Icon = "rbxassetid://4483345998", PremiumOnly = false})
+
+MiscTab:AddButton({
+    Name = "Void Button (Kill Grabbed Victim)",
+    Callback = function()
+        pcall(function()
+            if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(0, -500, 0)
+            end
+        end)
+    end
+})
+
+MiscTab:AddButton({
+    Name = "Give TP Click Tool",
+    Callback = function()
+        local mouse = LocalPlayer:GetMouse()
+        local tool = Instance.new("Tool")
+        tool.RequiresHandle = false
+        tool.Name = "Teleport Clicker"
+        tool.Activated:Connect(function()
+            if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(mouse.Hit.p) + Vector3.new(0, 3, 0)
+            end
+        end)
+        tool.Parent = LocalPlayer.Backpack
+    end
+})
+
+MiscTab:AddToggle({
+    Name = "Noclip Through Walls",
+    Default = false,
+    Callback = function(Value)
+        _G.Noclip = Value
+        RunService.Stepped:Connect(function()
+            if _G.Noclip and LocalPlayer.Character then
+                for _, part in ipairs(LocalPlayer.Character:GetChildren()) do
+                    if part:IsA("BasePart") then part.CanCollide = false end
+                end
+            end
+        end)
+    end
+})
+
+-- 5. GENERAL TAB (HARD PHYSICS & STATUS OVERRIDES)
+local GeneralTab = _G.VesunusaerWindow:MakeTab({Name = "General", Icon = "rbxassetid://4483345998", PremiumOnly = false})
+
+GeneralTab:AddToggle({
+    Name = "No Stun",
+    Default = false,
+    Callback = function(Value)
+        _G.AntiStun = Value
+        task.spawn(function()
+            while _G.AntiStun do
+                task.wait()
+                pcall(function()
+                    if LocalPlayer.Character then
+                        LocalPlayer.Character:SetAttribute("Stunned", false)
+                        LocalPlayer.Character:SetAttribute("Freeze", false)
+                        LocalPlayer.Character:SetAttribute("CantAttack", false)
+                    end
+                end)
+            end
+        end)
+    end
+})
+
+GeneralTab:AddToggle({
+    Name = "No Ragdoll",
+    Default = false,
+    Callback = function(Value)
+        _G.AntiRagdoll = Value
+        task.spawn(function()
+            while _G.AntiRagdoll do
+                task.wait()
+                pcall(function()
+                    local humanoid = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+                    if humanoid then
+                        humanoid:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+                        humanoid:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+                        if humanoid:GetState() == Enum.HumanoidStateType.Ragdoll or humanoid:GetState() == Enum.HumanoidStateType.FallingDown then
+                            humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
+                        end
+                    end
+                end)
+            end
+        end)
+    end
+})
+
+GeneralTab:AddToggle({
+    Name = "No Dash Cooldown",
+    Default = false,
+    Callback = function(Value)
+        _G.NoDashCooldown = Value
+        task.spawn(function()
+            while _G.NoDashCooldown do
+                task.wait()
+                pcall(function()
+                    if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Communicate") then
+                        local dashCD = LocalPlayer.Character.Communicate:FindFirstChild("DashCooldown")
+                        if dashCD then dashCD:Destroy() end
+                    end
+                end)
+            end
+        end)
+    end
+})
+
+GeneralTab:AddToggle({
+    Name = "Infinite Jump",
+    Default = false,
+    Callback = function(Value) _G.InfJump = Value end
+})
+
+UserInputService.JumpRequest:Connect(function()
+    if _G.InfJump and LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid") then
+        LocalPlayer.Character:FindFirstChildOfClass("Humanoid"):ChangeState("Jumping")
+    end
+end)
+
+-- Structural UI Booter execution link to fully activate both blocks
+loadstring(game:HttpGet(('https://githubusercontent.com')))():Init()
